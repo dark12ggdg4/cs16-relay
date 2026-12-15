@@ -77,9 +77,8 @@ def handle(conn, addr):
             msg = read_message(conn)
             if len(msg) < 11 or msg[0] != 1: continue
             dest = (socket.inet_ntoa(msg[1:5]), struct.unpack('>H', msg[5:7])[0])
-            # GoldSrc packets start with 0xFFFFFFFF; only game ports are allowed.
+            # Only game ports are allowed; sequenced GoldSrc packets (after challenge) have no FFFFFFFF header and must be forwarded too.
             if not (PORT_MIN <= dest[1] <= PORT_MAX): continue
-            if msg[7:11] != b'\xff\xff\xff\xff': continue
             if dest not in seen_dest:
                 seen_dest.add(dest); print('udp ->', dest, flush=True)
             udp.sendto(msg[7:], dest)
